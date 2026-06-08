@@ -1,0 +1,4 @@
+## 2026-03-30 - Mass Assignment & Information Disclosure in Product Add API
+**Vulnerability:** The API endpoint `src/app/api/products/add/route.ts` was passing raw unvalidated `req.json()` payloads directly to Mongoose `Product.create()`, allowing for potential mass assignment attacks. Furthermore, errors caught in the global catch block were returning `error.message` directly to the client, exposing internal server and DB error states.
+**Learning:** In Next.js App Router API routes, data from `req.json()` is untyped and unvalidated by default. It must never be passed directly to ORM/ODM create operations. Information disclosure from unhandled error messages must be consistently scrubbed at the boundary.
+**Prevention:** Always use a validation library (like Zod) to explicitly type and filter request payloads before database queries. Replace generic `error.message` returns in catch blocks with sanitized 500 error responses (e.g., `"Internal server error"`).
