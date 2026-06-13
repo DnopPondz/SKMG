@@ -1,0 +1,4 @@
+## 2024-05-15 - Unvalidated Input and Mass Assignment in API Routes
+**Vulnerability:** API routes (`src/app/api/products/add/route.ts` and `src/app/api/stock/route.ts`) were directly passing `await req.json()` payloads into Mongoose queries and object creation operations. Additionally, raw error messages from Mongoose were being leaked to the client in the 500 response.
+**Learning:** Directly passing unvalidated `req.json()` payloads into Mongoose's `.create()` or `...data` spreads can lead to mass assignment vulnerabilities and potentially NoSQL injection. Leaking error messages exposes internal database schema and errors.
+**Prevention:** Always validate `req.json()` using a validation library like `zod` (`.safeParse()`) before passing it into database operations. Only use the extracted properties you expect. Always catch errors and return generic error messages for 500 responses.
