@@ -1,0 +1,4 @@
+## 2024-06-20 - [Fix NoSQL Injection / Mass Assignment Risk in Next.js App Router API]
+**Vulnerability:** Unvalidated raw JSON payloads (`req.json()`) were passed directly into Mongoose queries (e.g., `Product.create()`) in Next.js App Router API routes (`src/app/api/products/add/route.ts`).
+**Learning:** This approach introduces NoSQL injection and mass assignment vulnerabilities, as attackers could send arbitrary or extra fields that get directly interpreted by the database driver. Error blocks also exposed `error.message` risking internal leakage.
+**Prevention:** Always use Zod `safeParse()` to validate incoming `req.json()` payloads and strictly pass the resulting parsed `.data` object instead of the raw input to database queries. Remove generic `error.message` returns from catch blocks and omit `error` parameter bindings to satisfy ESLint and prevent info disclosure.
