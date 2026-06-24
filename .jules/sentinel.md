@@ -1,0 +1,4 @@
+## 2026-03-30 - [Missing Input Validation in API Routes]
+**Vulnerability:** The `/api/products/add` endpoint was directly accepting raw `req.json()` input and passing it into a Mongoose `Product.create()` call without validation. Additionally, the `catch` block was exposing internal error details to the client (`error.message`).
+**Learning:** This pattern creates risks for mass assignment, NoSQL injections (if properties like `$where` or `$set` are injected into raw objects), and data corruption, while also leaking potential stack or schema details to attackers on failure.
+**Prevention:** Always define and use a Zod schema (`z.object({...})`) to `safeParse` incoming request bodies. Only pass the strictly validated `parsedData.data` into database operations. Additionally, ensure `catch` blocks log the actual error internally (e.g., `console.error()`) while responding with a safe, generic message (`Internal server error`) to clients.
