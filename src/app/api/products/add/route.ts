@@ -2,6 +2,16 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Product from "@/models/Product";
 import { auth } from "@/lib/auth";
+import { z } from "zod";
+
+const productSchema = z.object({
+  sku: z.string().min(1),
+  name: z.string().min(1),
+  category: z.string().min(1),
+  minStock: z.number().nonnegative().default(5),
+  price: z.number().nonnegative(),
+  unit: z.string().default("ชิ้น"),
+});
 
 export async function POST(req: Request) {
   try {
@@ -11,17 +21,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: "สิทธิ์ไม่เพียงพอ เฉพาะ Admin เท่านั้น" }, { status: 403 });
     }
 
-    const data = await req.json();
+    const rawData = await req.json();
+    const parsedData = productSchema.safeParse(rawData);
+
+    if (!parsedData.success) {
+      return NextResponse.json({ message: "Invalid input data" }, { status: 400 });
+    }
+
     await connectDB();
 
     // สร้างสินค้าใหม่ในฐานข้อมูล
     const newProduct = await Product.create({
-      ...data,
+      ...parsedData.data,
       quantity: 0, // เริ่มต้นสต็อกที่ 0 เสมอ
     });
     
     return NextResponse.json(newProduct, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ message: error.message }, { status: 500 });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }
