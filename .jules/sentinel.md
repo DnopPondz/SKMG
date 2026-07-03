@@ -1,0 +1,4 @@
+## 2024-05-18 - [Mass Assignment Risk & Info Leak in Product Creation]
+**Vulnerability:** The API endpoint `src/app/api/products/add/route.ts` used unvalidated raw `req.json()` data directly in `Product.create({ ...data })`. Additionally, the error handler returned the direct Mongoose `error.message` to the client.
+**Learning:** Using the spread operator with raw JSON from requests in Mongoose opens up risks for mass assignment (manipulating DB schema fields). Returning raw database error messages exposes internal DB structures. The Next.js API Routes must handle errors neutrally.
+**Prevention:** Implement strict schema validation (using Zod) and explicitly pick properties from the validated data to pass into database mutations. For error handling, log raw errors internally via `console.error` and return generic `500 Internal server error` responses without leaking details.
